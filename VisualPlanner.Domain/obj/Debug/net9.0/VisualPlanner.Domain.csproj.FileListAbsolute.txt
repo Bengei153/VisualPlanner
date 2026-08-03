@@ -9,3 +9,4 @@ C:\Users\HP 14\src\VisualPlanner.Domain\obj\Debug\net9.0\VisualPlanner.Domain.dl
 C:\Users\HP 14\src\VisualPlanner.Domain\obj\Debug\net9.0\refint\VisualPlanner.Domain.dll
 C:\Users\HP 14\src\VisualPlanner.Domain\obj\Debug\net9.0\VisualPlanner.Domain.pdb
 C:\Users\HP 14\src\VisualPlanner.Domain\obj\Debug\net9.0\ref\VisualPlanner.Domain.dll
+C:\Users\HP 14\src\VisualPlanner.Domain\obj\Debug\net9.0\VisualPlanner.Domain.sourcelink.json

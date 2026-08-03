@@ -17,3 +17,4 @@ C:\Users\HP 14\src\VisualPlanner.Infrastructure\obj\Debug\net9.0\refint\VisualPl
 C:\Users\HP 14\src\VisualPlanner.Infrastructure\obj\Debug\net9.0\VisualPlanner.Infrastructure.pdb
 C:\Users\HP 14\src\VisualPlanner.Infrastructure\obj\Debug\net9.0\VisualPlanner.Infrastructure.genruntimeconfig.cache
 C:\Users\HP 14\src\VisualPlanner.Infrastructure\obj\Debug\net9.0\ref\VisualPlanner.Infrastructure.dll
+C:\Users\HP 14\src\VisualPlanner.Infrastructure\obj\Debug\net9.0\VisualPlanner.Infrastructure.sourcelink.json

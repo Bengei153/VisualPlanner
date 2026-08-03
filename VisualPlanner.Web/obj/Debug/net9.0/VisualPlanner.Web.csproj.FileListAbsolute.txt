@@ -211,3 +211,4 @@ C:\Users\HP 14\src\VisualPlanner.Web\bin\Debug\net9.0\zh-Hant\Microsoft.CodeAnal
 C:\Users\HP 14\src\VisualPlanner.Web\obj\Debug\net9.0\staticwebassets.upToDateCheck.txt
 C:\Users\HP 14\src\VisualPlanner.Web\obj\Debug\net9.0\compressed\us37c3rtao-tb717c4dhd.gz
 C:\Users\HP 14\src\VisualPlanner.Web\obj\Debug\net9.0\compressed\qiqjy37m27-fg0lxnee8m.gz
+C:\Users\HP 14\src\VisualPlanner.Web\obj\Debug\net9.0\VisualPlanner.Web.sourcelink.json

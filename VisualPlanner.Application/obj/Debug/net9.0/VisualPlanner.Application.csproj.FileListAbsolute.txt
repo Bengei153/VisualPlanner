@@ -13,3 +13,4 @@ C:\Users\HP 14\src\VisualPlanner.Application\obj\Debug\net9.0\VisualPlanner.Appl
 C:\Users\HP 14\src\VisualPlanner.Application\obj\Debug\net9.0\refint\VisualPlanner.Application.dll
 C:\Users\HP 14\src\VisualPlanner.Application\obj\Debug\net9.0\VisualPlanner.Application.pdb
 C:\Users\HP 14\src\VisualPlanner.Application\obj\Debug\net9.0\ref\VisualPlanner.Application.dll
+C:\Users\HP 14\src\VisualPlanner.Application\obj\Debug\net9.0\VisualPlanner.Application.sourcelink.json
