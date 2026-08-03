@@ -1,0 +1,11 @@
+C:\Users\HP 14\src\VisualPlanner.Domain\bin\Debug\net9.0\VisualPlanner.Domain.deps.json
+C:\Users\HP 14\src\VisualPlanner.Domain\bin\Debug\net9.0\VisualPlanner.Domain.dll
+C:\Users\HP 14\src\VisualPlanner.Domain\bin\Debug\net9.0\VisualPlanner.Domain.pdb
+C:\Users\HP 14\src\VisualPlanner.Domain\obj\Debug\net9.0\VisualPlanner.Domain.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\HP 14\src\VisualPlanner.Domain\obj\Debug\net9.0\VisualPlanner.Domain.AssemblyInfoInputs.cache
+C:\Users\HP 14\src\VisualPlanner.Domain\obj\Debug\net9.0\VisualPlanner.Domain.AssemblyInfo.cs
+C:\Users\HP 14\src\VisualPlanner.Domain\obj\Debug\net9.0\VisualPlanner.Domain.csproj.CoreCompileInputs.cache
+C:\Users\HP 14\src\VisualPlanner.Domain\obj\Debug\net9.0\VisualPlanner.Domain.dll
+C:\Users\HP 14\src\VisualPlanner.Domain\obj\Debug\net9.0\refint\VisualPlanner.Domain.dll
+C:\Users\HP 14\src\VisualPlanner.Domain\obj\Debug\net9.0\VisualPlanner.Domain.pdb
+C:\Users\HP 14\src\VisualPlanner.Domain\obj\Debug\net9.0\ref\VisualPlanner.Domain.dll

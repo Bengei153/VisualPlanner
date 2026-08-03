@@ -1,0 +1,79 @@
+﻿<!DOCTYPE html>
+@{
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+    var projectsActive = !string.Equals(currentAction, "Create", StringComparison.OrdinalIgnoreCase);
+    var createActive = string.Equals(currentAction, "Create", StringComparison.OrdinalIgnoreCase);
+}
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Visual Planning Workspace</title>
+    <script type="importmap"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=JetBrains+Mono:wght@400..700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/VisualPlanner.Web.styles.css" asp-append-version="true" />
+</head>
+<body class="planner-shell">
+    <header class="planner-topbar">
+        <div class="planner-brand">
+            <a class="planner-logo" asp-area="" asp-controller="Projects" asp-action="Index" aria-label="Project library">
+                <span class="material-symbols-outlined" aria-hidden="true">account_tree</span>
+                <strong>PLANVIEW</strong>
+            </a>
+            <span class="planner-title">Visual Planning Workspace</span>
+        </div>
+
+        <nav class="planner-switcher" aria-label="Workspace navigation">
+            <a class="planner-switcher-link @(projectsActive ? "is-active" : "")" asp-area="" asp-controller="Projects" asp-action="Index">
+                <span class="material-symbols-outlined" aria-hidden="true">folder_open</span>
+                Projects
+            </a>
+            <a class="planner-switcher-link @(createActive ? "is-active" : "")" asp-area="" asp-controller="Projects" asp-action="Create">
+                <span class="material-symbols-outlined" aria-hidden="true">add_circle</span>
+                New
+            </a>
+        </nav>
+
+        <div class="planner-actions">
+            <button class="planner-icon-button" type="button" aria-label="Search">
+                <span class="material-symbols-outlined" aria-hidden="true">search</span>
+            </button>
+            <a class="planner-ai-button" asp-area="" asp-controller="Projects" asp-action="Create">
+                <span class="material-symbols-outlined" aria-hidden="true">auto_fix_high</span>
+                New Project
+            </a>
+            <span class="planner-avatar" aria-hidden="true">
+                <span class="material-symbols-outlined">person</span>
+            </span>
+        </div>
+    </header>
+
+    <div class="planner-grid" aria-hidden="true"></div>
+
+    <aside class="planner-assistant">
+        <div class="planner-assistant-header">
+            <div class="planner-assistant-kicker">
+                <span>AI Assistant</span>
+                <span class="material-symbols-outlined" aria-hidden="true">close</span>
+            </div>
+            <h2>Proactive Suggestions</h2>
+        </div>
+        <div class="planner-assistant-body">
+            <p>Awaiting canvas activity to generate insights...</p>
+        </div>
+    </aside>
+
+    <main role="main" class="planner-main">
+        @RenderBody()
+    </main>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

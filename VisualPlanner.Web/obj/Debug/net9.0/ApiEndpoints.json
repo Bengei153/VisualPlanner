@@ -1,0 +1,166 @@
+[
+  {
+    "ContainingType": "VisualPlanner.Web.Controllers.Api.ConnectionsController",
+    "Method": "Create",
+    "RelativePath": "api/connections",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "command",
+        "Type": "VisualPlanner.Application.Connections.Commands.CreateConnection.CreateConnectionCommand",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "VisualPlanner.Web.Controllers.Api.ItemsController",
+    "Method": "Create",
+    "RelativePath": "api/items",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "command",
+        "Type": "VisualPlanner.Application.Items.Commands.CreateItem.CreateItemCommand",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "VisualPlanner.Web.Controllers.Api.ItemsController",
+    "Method": "Delete",
+    "RelativePath": "api/items/{itemId}",
+    "HttpMethod": "DELETE",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "itemId",
+        "Type": "System.Guid",
+        "IsRequired": true
+      },
+      {
+        "Name": "strategy",
+        "Type": "System.String",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "VisualPlanner.Web.Controllers.Api.ItemsController",
+    "Method": "GetDeletionImpact",
+    "RelativePath": "api/items/{itemId}/deletion-impact",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "itemId",
+        "Type": "System.Guid",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "VisualPlanner.Web.Controllers.Api.ItemsController",
+    "Method": "MoveInFlowView",
+    "RelativePath": "api/items/{itemId}/move",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "itemId",
+        "Type": "System.Guid",
+        "IsRequired": true
+      },
+      {
+        "Name": "request",
+        "Type": "VisualPlanner.Web.Controllers.Api.ItemsController\u002BMoveRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "VisualPlanner.Web.Controllers.Api.ItemsController",
+    "Method": "Reparent",
+    "RelativePath": "api/items/{itemId}/reparent",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "itemId",
+        "Type": "System.Guid",
+        "IsRequired": true
+      },
+      {
+        "Name": "request",
+        "Type": "VisualPlanner.Web.Controllers.Api.ItemsController\u002BReparentRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "VisualPlanner.Web.Controllers.Api.ViewsController",
+    "Method": "GetFlowViewData",
+    "RelativePath": "api/projects/{projectId}/flow-view",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "projectId",
+        "Type": "System.Guid",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "VisualPlanner.Web.Controllers.Api.PlacementsController",
+    "Method": "AutoOrganize",
+    "RelativePath": "api/views/{viewId}/placements/auto-organize",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "viewId",
+        "Type": "System.Guid",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "VisualPlanner.Web.Controllers.Api.PlacementsController",
+    "Method": "UndoAutoOrganize",
+    "RelativePath": "api/views/{viewId}/placements/auto-organize/undo",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "viewId",
+        "Type": "System.Guid",
+        "IsRequired": true
+      },
+      {
+        "Name": "previous",
+        "Type": "System.Collections.Generic.List\u00601[[VisualPlanner.Application.Placements.Commands.AutoOrganizeView.PlacementSnapshot, VisualPlanner.Application, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  }
+]

@@ -1,0 +1,15 @@
+﻿@{
+    ViewData["Title"] = "Privacy Policy";
+}
+<section class="planner-page">
+    <div class="planner-page-header">
+        <div>
+            <h1>@ViewData["Title"]</h1>
+            <p>Workspace data stays scoped to the active Visual Planner application.</p>
+        </div>
+        <a asp-controller="Projects" asp-action="Index" class="planner-link-button">
+            Projects
+            <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+        </a>
+    </div>
+</section>

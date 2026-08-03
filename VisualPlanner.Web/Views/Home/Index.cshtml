@@ -1,0 +1,24 @@
+﻿@{
+    ViewData["Title"] = "Workspace";
+}
+
+<section class="planner-page">
+    <div class="planner-page-header">
+        <div>
+            <h1>Visual Planning Workspace</h1>
+            <p>Move from project structure to flow planning without leaving the canvas.</p>
+        </div>
+        <a asp-controller="Projects" asp-action="Index" class="planner-link-button">
+            Open Projects
+            <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+        </a>
+    </div>
+
+    <div class="planner-dropzone">
+        <span class="planner-drop-icon">
+            <span class="material-symbols-outlined" aria-hidden="true">account_tree</span>
+        </span>
+        <h2>Planview is ready</h2>
+        <p>Select a project to open the Flow and Structure workspace.</p>
+    </div>
+</section>

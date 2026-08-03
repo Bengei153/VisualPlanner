@@ -1,0 +1,175 @@
+﻿@model VisualPlanner.Application.Projects.Queries.GetAllProjects.ProjectSummaryDto
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@Model.Name — Visual Planning Workspace</title>
+    <style>
+        @@layer base {
+            html, body {
+                margin: 0;
+                padding: 0;
+            }
+
+            body {
+                overscroll-behavior: none;
+            }
+        }
+
+        .canvas-logo strong {
+            color: #17133d;
+            font-family: "JetBrains Mono", monospace;
+            font-size: 5px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            line-height: 1;
+        }
+
+        body.focus-mode #ai-panel {
+            display: none;
+        }
+
+        body.focus-mode #planner-main {
+            padding-right: 0;
+        }
+
+        @@media (max-width: 1100px) {
+            #planner-main {
+                padding-right: 0 !important;
+            }
+
+            #ai-panel {
+                display: none;
+            }
+        }
+
+        @@media (max-width: 760px) {
+            #workspace-header > div {
+                gap: 12px;
+            }
+
+            #workspace-header nav {
+                order: 3;
+                width: 100%;
+                justify-content: center;
+            }
+
+            #workspace-actions {
+                gap: 8px;
+            }
+
+            #workspace-actions .optional-label,
+            #undo-tidy-button {
+                display: none;
+            }
+
+            #flow-toolbar {
+                right: 16px;
+                left: 16px;
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script id="tailwind-config">
+        tailwind.config={theme:{extend:{
+          colors:{"primary":"#4648d4","surface":"#f8f9fa","on-surface-variant":"#464554","surface-variant":"#e1e3e4","surface-dim":"#d9dadb","primary-fixed":"#e1e0ff","outline-variant":"#c7c4d7","secondary-container":"#9c48ea","primary-container":"#6063ee","secondary":"#8127cf","outline":"#767586","on-secondary":"#ffffff","on-surface":"#191c1d","on-background":"#191c1d","surface-container-highest":"#e1e3e4","surface-container-lowest":"#ffffff","surface-container":"#edeeef","surface-container-high":"#e7e8e9","surface-container-low":"#f3f4f5","error":"#ba1a1a","on-primary":"#ffffff"},
+          borderRadius:{"DEFAULT":"0.125rem","lg":"0.25rem","xl":"0.5rem","full":"0.75rem"},
+          spacing:{"xs":"4px","sm":"8px","md":"16px","lg":"24px","margin":"32px","xl":"40px","gutter":"24px"},
+          fontFamily:{"title-md":["Geist"],"headline-lg":["Geist"],"body-sm":["Geist"],"code-label":["JetBrains Mono"],"body-base":["Geist"]},
+          fontSize:{"title-md":["18px",{"lineHeight":"28px","fontWeight":"500"}],"headline-lg":["32px",{"lineHeight":"40px","letterSpacing":"-0.01em","fontWeight":"600"}],"body-sm":["14px",{"lineHeight":"20px"}],"code-label":["12px",{"lineHeight":"16px","letterSpacing":"0.05em","fontWeight":"500"}],"body-base":["16px",{"lineHeight":"24px"}]}
+        }}};
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=JetBrains+Mono:wght@400..700&display=swap" rel="stylesheet" />
+</head>
+<body class="bg-surface font-body-base text-on-surface overflow-hidden">
+
+    <header id="workspace-header" class="fixed top-0 w-full z-50 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
+        <div class="min-h-16 w-full px-lg py-sm flex flex-wrap items-center justify-between">
+            <div class="flex items-center gap-md min-w-0">
+                <a asp-action="Index" class="canvas-logo h-10 w-10 bg-white shadow-sm flex flex-col items-center justify-center text-secondary">
+                    <span class="material-symbols-outlined text-[20px] leading-none">account_tree</span>
+                    <strong>PLANVIEW</strong>
+                </a>
+                <span class="font-title-md text-title-md text-on-surface">Visual Planning Workspace</span>
+            </div>
+            <nav class="flex items-center bg-surface-container-low p-xs rounded-full shadow-inner">
+                <button id="tab-flow" class="flex items-center gap-xs px-lg py-1.5 font-medium rounded-full transition-all bg-primary text-on-primary">
+                    <span class="material-symbols-outlined text-[18px]">account_tree</span>Flow
+                </button>
+                <button id="tab-file-structure" class="flex items-center gap-xs px-lg py-1.5 text-sm font-medium text-on-surface-variant hover:text-on-surface transition-all">
+                    <span class="material-symbols-outlined text-[18px]">folder_open</span>Structure
+                </button>
+            </nav>
+            <div id="workspace-actions" class="flex items-center gap-md">
+                <button id="focus-toggle" class="flex items-center gap-xs px-sm py-1.5 text-on-surface-variant hover:text-on-surface">
+                    <span class="material-symbols-outlined text-[20px]">visibility_off</span><span class="optional-label text-body-sm font-body-sm">Focus</span>
+                </button>
+                <button class="text-on-surface-variant hover:text-on-surface" type="button" aria-label="Search">
+                    <span class="material-symbols-outlined">search</span>
+                </button>
+                <button id="tidy-button" class="flex items-center gap-xs bg-secondary text-on-secondary px-lg py-1.5 rounded-full hover:opacity-90 transition-all shadow-sm">
+                    <span class="material-symbols-outlined text-[18px]">auto_fix_high</span><span class="optional-label text-body-sm font-body-sm">Tidy Workspace</span>
+                </button>
+                <button id="undo-tidy-button" class="text-on-surface-variant hover:text-on-surface text-body-sm font-body-sm px-sm" type="button">Undo</button>
+                <div class="w-9 h-9 rounded-full bg-primary flex items-center justify-center text-on-primary">
+                    <span class="material-symbols-outlined text-[18px]">person</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <aside id="ai-panel" class="fixed right-8 top-20 bottom-8 w-72 z-40 bg-white/70 backdrop-blur-xl border border-white/30 rounded-xl shadow-[0_20px_50px_rgba(0,0,0,0.1)] flex flex-col overflow-hidden">
+        <div class="p-lg border-b border-surface-variant/30 bg-gradient-to-r from-secondary/5 to-primary/5">
+            <div class="flex items-center justify-between mb-sm">
+                <span class="text-xs font-bold tracking-widest uppercase text-secondary">AI Assistant</span>
+                <span class="material-symbols-outlined text-on-surface-variant text-sm">close</span>
+            </div>
+            <h3 class="text-title-md font-title-md text-on-surface">Proactive Suggestions</h3>
+        </div>
+        <div class="flex-1 p-lg overflow-y-auto space-y-lg">
+            <div class="p-md rounded-lg bg-surface-container-low border border-dashed border-secondary/30 text-body-sm text-on-surface-variant italic">
+                Awaiting canvas activity to generate insights.....
+            </div>
+        </div>
+    </aside>
+
+    <main id="planner-main" class="w-full min-h-screen pt-16 pr-[calc(18rem+64px)] bg-[#f9fafb] relative transition-[padding]">
+        <div class="fixed inset-0 pointer-events-none opacity-[0.03]" style="background-image:radial-gradient(#464554 1px, transparent 1px); background-size: 24px 24px;"></div>
+        <div class="relative z-10 w-full h-[calc(100vh-4rem)]">
+            <section id="flow-shell" class="absolute inset-0 overflow-hidden">
+                <div class="absolute top-8 left-8 text-headline-lg font-headline-lg text-on-surface opacity-10 select-none pointer-events-none z-10">@Model.Name // Workflow</div>
+                <div id="canvas-root" data-project-id="@Model.Id" data-project-name="@Model.Name" class="absolute inset-0 overflow-hidden"></div>
+
+                <div id="flow-toolbar" class="absolute left-8 bottom-8 z-20 flex items-end gap-lg p-md rounded-xl bg-white/70 backdrop-blur-xl border border-white/30 shadow-[0_20px_50px_rgba(0,0,0,0.10)]">
+                    <div>
+                        <label class="block text-code-label font-code-label text-on-surface-variant mb-xs">TYPE</label>
+                        <input id="new-item-type" class="border-b border-outline-variant focus:border-primary focus:outline-none bg-transparent px-1 py-1 text-body-sm w-32" placeholder="Task" />
+                    </div>
+                    <div>
+                        <label class="block text-code-label font-code-label text-on-surface-variant mb-xs">TITLE</label>
+                        <input id="new-item-title" class="border-b border-outline-variant focus:border-primary focus:outline-none bg-transparent px-1 py-1 text-body-sm w-56" placeholder="Item title" />
+                    </div>
+                    <button id="add-item-button" class="flex items-center gap-xs text-sm font-medium text-primary hover:opacity-80 transition-colors pb-1.5">
+                        <span class="material-symbols-outlined text-[18px]">add_circle</span>Add Item
+                    </button>
+                </div>
+            </section>
+
+            <section id="tree-root" class="hidden absolute inset-0 overflow-y-auto p-lg"></section>
+        </div>
+    </main>
+
+    <div id="peek-panel" class="hidden fixed z-50 w-72 p-md rounded-xl bg-white/70 backdrop-blur-xl border border-white/30 shadow-[0_20px_50px_rgba(0,0,0,0.15)]"></div>
+
+    <script src="https://unpkg.com/cytoscape@3/dist/cytoscape.min.js"></script>
+    <script src="https://unpkg.com/cytoscape-compound-drag-and-drop/dist/cytoscape-compound-drag-and-drop.js"></script>
+    <script src="https://unpkg.com/cytoscape-edgehandles/cytoscape-edgehandles.js"></script>
+    <script src="~/js/canvas.js"></script>
+</body>
+</html>

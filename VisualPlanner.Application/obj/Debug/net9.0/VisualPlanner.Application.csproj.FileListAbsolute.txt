@@ -1,0 +1,15 @@
+C:\Users\HP 14\src\VisualPlanner.Application\obj\Debug\net9.0\VisualPlanner.Application.csproj.AssemblyReference.cache
+C:\Users\HP 14\src\VisualPlanner.Application\obj\Debug\net9.0\VisualPlanner.Application.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\HP 14\src\VisualPlanner.Application\obj\Debug\net9.0\VisualPlanner.Application.AssemblyInfoInputs.cache
+C:\Users\HP 14\src\VisualPlanner.Application\obj\Debug\net9.0\VisualPlanner.Application.AssemblyInfo.cs
+C:\Users\HP 14\src\VisualPlanner.Application\obj\Debug\net9.0\VisualPlanner.Application.csproj.CoreCompileInputs.cache
+C:\Users\HP 14\src\VisualPlanner.Application\bin\Debug\net9.0\VisualPlanner.Application.deps.json
+C:\Users\HP 14\src\VisualPlanner.Application\bin\Debug\net9.0\VisualPlanner.Application.dll
+C:\Users\HP 14\src\VisualPlanner.Application\bin\Debug\net9.0\VisualPlanner.Application.pdb
+C:\Users\HP 14\src\VisualPlanner.Application\bin\Debug\net9.0\VisualPlanner.Domain.dll
+C:\Users\HP 14\src\VisualPlanner.Application\bin\Debug\net9.0\VisualPlanner.Domain.pdb
+C:\Users\HP 14\src\VisualPlanner.Application\obj\Debug\net9.0\VisualPl.C1D4B00C.Up2Date
+C:\Users\HP 14\src\VisualPlanner.Application\obj\Debug\net9.0\VisualPlanner.Application.dll
+C:\Users\HP 14\src\VisualPlanner.Application\obj\Debug\net9.0\refint\VisualPlanner.Application.dll
+C:\Users\HP 14\src\VisualPlanner.Application\obj\Debug\net9.0\VisualPlanner.Application.pdb
+C:\Users\HP 14\src\VisualPlanner.Application\obj\Debug\net9.0\ref\VisualPlanner.Application.dll

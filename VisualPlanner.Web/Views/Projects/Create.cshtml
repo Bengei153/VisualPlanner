@@ -1,0 +1,37 @@
+﻿@model VisualPlanner.Application.Projects.Commands.CreateProject.CreateProjectCommand
+
+@{
+    ViewData["Title"] = "New Project";
+}
+
+<section class="planner-page">
+    <div class="planner-page-header">
+        <div>
+            <h1>New Project</h1>
+            <p>Create a workspace for visual flow planning and hierarchy mapping.</p>
+        </div>
+        <a asp-action="Index" class="planner-link-button">
+            <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+            Projects
+        </a>
+    </div>
+
+    <form asp-action="Create" method="post" class="planner-form-panel">
+        <div class="planner-field">
+            <label asp-for="Name"></label>
+            <input asp-for="Name" class="planner-input" autocomplete="off" placeholder="Project Alpha" />
+            <span asp-validation-for="Name"></span>
+        </div>
+        <div class="planner-field">
+            <label asp-for="DomainKey">Domain</label>
+            <input asp-for="DomainKey" class="planner-input" autocomplete="off" placeholder="Product, research, operations..." />
+        </div>
+        <div class="planner-form-actions">
+            <button type="submit" class="planner-primary-button">
+                <span class="material-symbols-outlined" aria-hidden="true">check</span>
+                Create Workspace
+            </button>
+            <a asp-action="Index" class="planner-secondary-button">Cancel</a>
+        </div>
+    </form>
+</section>
