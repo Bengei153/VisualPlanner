@@ -31,6 +31,12 @@ public static class DependencyInjection
 
         services.AddScoped<ILayoutEnginePort, GridLayoutEngine>();
 
+        services.AddSingleton<IBackgroundTaskQueue, BackgroundTaskQueue>();
+        services.AddHostedService<QueuedHostedService>();
+        services.AddScoped<IFileStorage, LocalFileStorage>();
+        services.AddScoped<IPdfTextExtractionPort, PdfPigTextExtractionPort>();
+        services.AddScoped<ITranscriptionPort, PlaceholderTranscriptionPort>();
+
         return services;
     }
 }

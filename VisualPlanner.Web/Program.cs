@@ -1,10 +1,14 @@
+using System.Text.Json.Serialization;
 using VisualPlanner.Application;
 using VisualPlanner.Infrastructure;
 using VisualPlanner.Web.Middleware;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews().
+    AddJsonOptions(options =>
+        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 

@@ -63,9 +63,9 @@ public class Item : AggregateRoot
     public void RemoveTag(string tag) { _tags.Remove(tag); Touch(); }
 
     // FR-003 / FR-018 / FR-019 / FR-023: owned by Item, deleted with it.
-    public Attachment AddAttachment(AttachmentKind kind, string storageRef)
+    public Attachment AddAttachment(AttachmentKind kind, string storageRef, long? sizeBytes = null, string? contentType = null)
     {
-        var attachment = Attachment.Create(Id, kind, storageRef);
+        var attachment = Attachment.Create(Id, kind, storageRef, sizeBytes, contentType);
         _attachments.Add(attachment);
         Touch();
         return attachment;

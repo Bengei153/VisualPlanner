@@ -8,6 +8,86 @@
     const viewId = data.viewId;
     const placementByItem = Object.fromEntries(data.placements.map(p => [p.itemId, p]));
 
+    const deleteOverlay = document.getElementById('delete-modal-overlay');
+    const deleteModal = document.getElementById('delete-modal');
+
+    // FR-023 step 1 — drives the confirmation dialog's affected-count display
+    async function requestDelete(itemId) {
+        const impact = await fetch(`/api/items/${itemId}/deletion-impact`).then(r => r.json());
+        const item = data.items.find(i => i.id === itemId);
+
+        deleteModal.innerHTML = `
+        <h3 class="text-title-md font-title-md text-on-surface mb-sm">Delete "${escapeHtml(item?.title || item?.type || 'item')}"?</h3>
+        <p class="text-body-sm font-body-sm text-on-surface-variant mb-lg">
+            This affects <strong>${impact.childCount}</strong> child item(s) and <strong>${impact.affectedConnectionCount}</strong> connection(s).
+            ${impact.childCount > 0 ? ' Choose what happens to its children:' : ' Connections touching this item will be removed.'}
+        </p>
+        <div class="flex flex-col gap-sm mb-lg">
+            ${impact.childCount > 0 ? `
+            <label class="flex items-center gap-sm text-body-sm">
+                <input type="radio" name="delete-strategy" value="ReparentChildrenUp" checked /> Move children up a level, keep them
+            </label>
+            <label class="flex items-center gap-sm text-body-sm">
+                <input type="radio" name="delete-strategy" value="CascadeDelete" /> Delete children too
+            </label>` : ''}
+        </div>
+        <div class="flex justify-end gap-sm">
+            <button id="delete-cancel" class="px-md py-1.5 text-body-sm text-on-surface-variant hover:text-on-surface">Cancel</button>
+            <button id="delete-confirm" class="px-md py-1.5 rounded-full bg-error text-white text-body-sm font-medium hover:opacity-90">Delete</button>
+        </div>`;
+
+        deleteOverlay.classList.remove('hidden');
+        deleteModal.querySelector('#delete-cancel').addEventListener('click', closeDeleteModal);
+        deleteModal.querySelector('#delete-confirm').addEventListener('click', () => confirmDelete(itemId, impact.childCount > 0));
+    }
+
+    function closeDeleteModal() {
+        deleteOverlay.classList.add('hidden');
+        deleteModal.innerHTML = '';
+    }
+
+    // FR-023 step 2 — executes whichever choice the dialog returned
+    async function confirmDelete(itemId, hasChildren) {
+        const strategy = hasChildren
+            ? deleteModal.querySelector('input[name="delete-strategy"]:checked').value
+            : 'ReparentChildrenUp'; // no children present, so this value is inert either way
+
+        const res = await fetch(`/api/items/${itemId}?strategy=${strategy}`, { method: 'DELETE' });
+        if (!res.ok) { console.error(await res.json()); closeDeleteModal(); return; }
+
+        applyLocalDeletion(itemId, strategy);
+        closeDeleteModal();
+    }
+
+    // Mirrors DeleteItemCommand's actual server-side behavior locally, so the
+    // canvas updates instantly instead of needing a full page reload.
+    function applyLocalDeletion(itemId, strategy) {
+        const item = data.items.find(i => i.id === itemId);
+        if (!item) return;
+
+        if (strategy === 'ReparentChildrenUp') {
+            data.items.filter(i => i.parentId === itemId).forEach(child => {
+                child.parentId = item.parentId ?? null;
+                cy.getElementById(child.id).move({ parent: item.parentId ?? null });
+            });
+        } else {
+            const toRemove = new Set();
+            const collectDescendants = id => data.items.filter(i => i.parentId === id).forEach(c => { toRemove.add(c.id); collectDescendants(c.id); });
+            collectDescendants(itemId);
+            toRemove.forEach(id => cy.getElementById(id).remove());
+            data.items = data.items.filter(i => !toRemove.has(i.id));
+            data.connections = data.connections.filter(c => !toRemove.has(c.sourceItemId) && !toRemove.has(c.targetItemId));
+        }
+
+        // The item itself, and anything connected directly to it, goes either way (FR-023)
+        data.items = data.items.filter(i => i.id !== itemId);
+        data.connections = data.connections.filter(c => c.sourceItemId !== itemId && c.targetItemId !== itemId);
+        cy.getElementById(itemId).remove();
+
+        peekPanel.classList.add('hidden');
+        if (!treeRoot.classList.contains('hidden')) renderTree();
+    }
+
     const elements = [
         ...data.items.map((item, index) => {
             const placement = placementByItem[item.id];
@@ -53,9 +133,33 @@
     const eh = cy.edgehandles();
 
     cy.on('cdnddrop', async (event, dropTarget) => {
+        console.log('DROP TARGET:', dropTarget.id(), 'has parent:', dropTarget.data('parent'), 'exists in data.items:', data.items.some(i => i.id === dropTarget.id()));
+        if (connectModeOn) return;
+
+        // compound-drag-and-drop only reliably supports one level of nesting.
+        // Dropping onto an already-nested target is exactly the case that
+        // produced the phantom/unresolvable id — block it here instead of
+        // letting the extension attempt something outside what it supports.
+        if (dropTarget.data('parent')) {
+            alert('That item is already nested — for a third level, use the File Structure view instead.');
+            const node = event.target;
+            const previousParentId = data.items.find(i => i.id === node.id())?.parentId ?? null;
+            node.move({ parent: previousParentId ?? null }); // undo whatever the extension already applied visually
+            return;
+        }
+
         const node = event.target;
+        const previousParentId = data.items.find(i => i.id === node.id())?.parentId ?? null;
         const pos = node.position();
-        await postJson(`/api/items/${node.id()}/move`, { viewId, x: pos.x, y: pos.y, droppedOnItemId: dropTarget.id() });
+        const res = await postJson(`/api/items/${node.id()}/move`, { viewId, x: pos.x, y: pos.y, droppedOnItemId: dropTarget.id() });
+        if (!res.ok) {
+            const body = await res.json().catch(() => ({}));
+            alert(body.error || 'Could not nest that item there.');
+            node.move({ parent: previousParentId ?? null });
+            return;
+        }
+        const item = data.items.find(i => i.id === node.id());
+        if (item) item.parentId = dropTarget.id();
     });
 
     cy.on('dragfree', 'node', async (event) => {
@@ -241,7 +345,7 @@
             dragRow.addEventListener('drop', e => { e.stopPropagation(); handleTreeDrop(e, item.id); });
             row.querySelector('.delete-btn').addEventListener('click', e => {
                 e.stopPropagation();
-                console.log('Delete clicked for', item.id, '— FR-023 confirmation dialog not wired up yet, next up.');
+                requestDelete(item.id);
             });
 
             if (hasChildren) {
@@ -266,14 +370,18 @@
     }
 
     async function handleTreeDrop(event, newParentId) {
-        event.preventDefault();
-        const itemId = event.dataTransfer.getData('text/item-id');
-        if (!itemId || itemId === newParentId) return;
+    event.preventDefault();
+    const itemId = event.dataTransfer.getData('text/item-id');
+    if (!itemId || itemId === newParentId) return;
         const res = await fetch(`/api/items/${itemId}/reparent`, {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ newParentId: newParentId ?? null })
         });
-        if (res.status === 409) { alert((await res.json()).error); return; }
+        if (!res.ok) {
+            const body = await res.json().catch(() => ({}));
+            alert(body.error || 'Could not move that item.');
+            return; // server didn't change anything — don't touch local state either
+        }
         data.items.find(i => i.id === itemId).parentId = newParentId ?? null;
         renderTree();
         cy.getElementById(itemId).move({ parent: newParentId ?? null });
@@ -288,6 +396,74 @@
             "'": '&#39;'
         })[char]);
     }
+
+    let connectModeOn = false;
+    document.getElementById('connect-mode-toggle')?.addEventListener('click', (e) => {
+        connectModeOn = !connectModeOn;
+        if (connectModeOn) eh.enableDrawMode(); else eh.disableDrawMode();
+        e.currentTarget.className = connectModeOn
+            ? 'flex items-center gap-xs text-sm font-medium text-primary pb-1.5'
+            : 'flex items-center gap-xs text-sm font-medium text-on-surface-variant hover:text-on-surface pb-1.5';
+    });
+
+    let peekPollTimer = null;
+
+async function showPeek(node) {
+    clearInterval(peekPollTimer);
+    const item = data.items.find(i => i.id === node.id());
+    const renderedPos = node.renderedPosition();
+    const rootRect = root.getBoundingClientRect();
+    peekPanel.style.left = `${rootRect.left + renderedPos.x + 20}px`;
+    peekPanel.style.top = `${rootRect.top + renderedPos.y}px`;
+    peekPanel.classList.remove('hidden');
+
+    await renderPeekContent(item);
+    // FR-018/019 — poll while anything's still processing, matching FR-020's "processing…" fallback
+    peekPollTimer = setInterval(async () => {
+        if (peekPanel.classList.contains('hidden')) { clearInterval(peekPollTimer); return; }
+        await renderPeekContent(item);
+    }, 4000);
+}
+
+async function renderPeekContent(item) {
+    const attachments = await fetch(`/api/items/${item.id}/attachments`).then(r => r.json());
+    const stillProcessing = attachments.some(a => (a.kind === 'Voice' && !a.transcript) || (a.kind === 'Pdf' && !a.extractedText));
+
+    peekPanel.innerHTML = `
+        <h5 class="text-title-md font-title-md text-on-surface mb-1">${escapeHtml(item.title || '(untitled)')}</h5>
+        <p class="text-body-sm font-body-sm text-on-surface-variant mb-sm">${escapeHtml(item.type)}</p>
+        <div class="space-y-sm mb-sm">${attachments.map(renderAttachmentRow).join('')}</div>
+        <label class="text-body-sm text-primary font-medium cursor-pointer hover:opacity-80">
+            + Attach file
+            <input type="file" class="hidden peek-file-input" />
+        </label>
+        <button class="peek-delete-btn block mt-sm text-error text-body-sm font-medium hover:opacity-80" data-item-id="${item.id}">Delete</button>`;
+
+    peekPanel.querySelector('.peek-delete-btn').addEventListener('click', () => requestDelete(item.id));
+    peekPanel.querySelector('.peek-file-input').addEventListener('change', (e) => uploadAttachment(item.id, e.target.files[0]));
+
+    if (!stillProcessing) clearInterval(peekPollTimer);
+}
+
+function renderAttachmentRow(a) {
+    if (a.kind === 'Image') return `<img src="/api/items/${a.itemId ?? ''}/attachments/${a.id}/file" class="w-full rounded-lg border border-surface-variant/30" />`;
+    if (a.kind === 'Voice') return `<p class="text-body-sm italic text-on-surface-variant">${escapeHtml(a.transcript || 'Transcribing…')}</p>`;
+    if (a.kind === 'Pdf') return `<p class="text-body-sm italic text-on-surface-variant">${escapeHtml((a.extractedText || 'Extracting text…').slice(0, 120))}</p>`;
+    return '';
+}
+
+async function uploadAttachment(itemId, file) {
+    if (!file) return;
+    const kind = file.type.startsWith('image/') ? 'Image' : file.type === 'application/pdf' ? 'Pdf' : 'Voice';
+    const form = new FormData();
+    form.append('file', file);
+    form.append('kind', kind);
+    const res = await fetch(`/api/items/${itemId}/attachments`, { method: 'POST', body: form });
+    if (!res.ok) { alert('Upload failed — check the file is under 25MB.'); return; }
+    const item = data.items.find(i => i.id === itemId);
+    await renderPeekContent(item);
+    if (kind !== 'Image') peekPollTimer = setInterval(() => renderPeekContent(item), 4000);
+}
 
     async function postJson(url, body) {
         const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });

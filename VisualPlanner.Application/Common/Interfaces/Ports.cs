@@ -28,3 +28,17 @@ public interface IItemReadService
     Task<IReadOnlyList<ItemListDto>> GetProjectItemsAsync(Guid projectId, CancellationToken ct);
 }
 public record ItemListDto(Guid Id, string Type, string Title, Guid? ParentId);
+
+public interface IFileStorage
+{
+    Task<string> SaveAsync(Stream content, string fileExtension, CancellationToken ct = default);
+    Task<Stream> OpenReadAsync(string storageRef, CancellationToken ct = default);
+}
+
+// FR-018/019 — "may complete asynchronously" needs somewhere to run outside
+// the request. Standard ASP.NET Core hosted-service pattern, no new infra.
+public interface IBackgroundTaskQueue
+{
+    void QueueBackgroundWorkItem(Func<IServiceProvider, CancellationToken, Task> workItem);
+    Task<Func<IServiceProvider, CancellationToken, Task>> DequeueAsync(CancellationToken ct);
+}

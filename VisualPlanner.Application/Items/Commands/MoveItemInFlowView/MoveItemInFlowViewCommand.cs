@@ -33,10 +33,13 @@ public class MoveItemInFlowViewCommandHandler : IRequestHandler<MoveItemInFlowVi
             var item = await _items.GetByIdAsync(request.ItemId, ct)
                 ?? throw new NotFoundException(nameof(Item), request.ItemId);
 
+            if (await _items.GetByIdAsync(targetParentId, ct) is null)
+                throw new NotFoundException(nameof(Item), targetParentId);
+
             if (await _hierarchy.WouldCreateCycleAsync(request.ItemId, targetParentId, ct))
                 throw new InvalidOperationException("That move would nest an item inside its own descendant.");
 
-            item.Reparent(targetParentId); // parentId + placement change together, per FR-025
+            item.Reparent(targetParentId);
         }
 
         var placement = await _placements.GetByViewAndItemAsync(request.ViewId, request.ItemId, ct);
@@ -45,7 +48,7 @@ public class MoveItemInFlowViewCommandHandler : IRequestHandler<MoveItemInFlowVi
         else
             placement.MoveTo(request.X, request.Y);
 
-        await _unitOfWork.SaveChangesAsync(ct); // one transaction across both aggregates
+        await _unitOfWork.SaveChangesAsync(ct);
     }
 
 }

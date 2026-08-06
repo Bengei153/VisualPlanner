@@ -22,5 +22,10 @@ public class ExceptionHandlingMiddleware
             context.Response.StatusCode = (int)HttpStatusCode.NotFound;
             await context.Response.WriteAsJsonAsync(new { error = ex.Message });
         }
+        catch (Microsoft.EntityFrameworkCore.DbUpdateException)
+        {
+            context.Response.StatusCode = (int)HttpStatusCode.Conflict;
+            await context.Response.WriteAsJsonAsync(new { error = "That change conflicts with existing data and couldn't be saved." });
+        }
     }
 }

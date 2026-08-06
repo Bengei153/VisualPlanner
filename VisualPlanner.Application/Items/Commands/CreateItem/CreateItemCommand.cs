@@ -1,5 +1,6 @@
-﻿using MediatR;
-using FluentValidation;
+﻿using FluentValidation;
+using MediatR;
+using VisualPlanner.Application.Common.Exceptions;
 using VisualPlanner.Application.Common.Interfaces;
 using VisualPlanner.Domain.Aggregates.Items;
 
@@ -15,6 +16,9 @@ public class CreateItemCommandHandler : IRequestHandler<CreateItemCommand, Guid>
 
     public async Task<Guid> Handle(CreateItemCommand request, CancellationToken ct)
     {
+        if (request.ParentId is not null && await _items.GetByIdAsync(request.ParentId.Value, ct) is null)
+            throw new NotFoundException(nameof(Item), request.ParentId.Value);
+
         var item = Item.Create(request.ProjectId, request.Type, request.Title, request.Body, request.ParentId);
         _items.Add(item);
         await _unitOfWork.SaveChangesAsync(ct);

@@ -26,6 +26,12 @@ public class ReparentItemCommandHandler : IRequestHandler<ReparentItemCommand>
         var item = await _items.GetByIdAsync(request.ItemId, ct)
             ?? throw new NotFoundException(nameof(Item), request.ItemId);
 
+        if (request.NewParentId is not null)
+        {
+            var parentExists = await _items.GetByIdAsync(request.NewParentId.Value, ct) is not null;
+            if (!parentExists) throw new NotFoundException(nameof(Item), request.NewParentId.Value);
+        }
+
         if (request.NewParentId is not null &&
             await _hierarchy.WouldCreateCycleAsync(request.ItemId, request.NewParentId, ct))
             throw new InvalidOperationException("That move would nest an item inside its own descendant.");
